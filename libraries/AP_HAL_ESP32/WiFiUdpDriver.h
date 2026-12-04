@@ -49,9 +49,16 @@ private:
         INITIALIZED,
         CONNECTED
     };
-    const size_t TX_BUF_SIZE = 1024;
+    const size_t TX_BUF_SIZE = 2048;
     const size_t RX_BUF_SIZE = 1024;
-    uint8_t _buffer[255]; // 32 means slow param reads as its too small for most mavlink packets, 128 is still a bit small due to packet overheads
+    // one datagram: a received datagram longer than this is cut, and a
+    // MAVLink2 packet is up to 280 bytes
+    uint8_t _buffer[512];
+    // ground stations heard from: the telemetry goes to them
+    struct {
+        struct sockaddr_in addr;
+        uint32_t last_ms;
+    } _clients[WIFI_MAX_CONNECTION];
     ByteBuffer _readbuf{0};
     ByteBuffer _writebuf{0};
     Semaphore _write_mutex;
@@ -63,6 +70,7 @@ private:
     tskTaskControlBlock* _wifi_task_handle;
     void initialize_wifi();
     bool read_all();
+    void add_client(const struct sockaddr_in &addr);
     bool write_data();
     bool start_listen();
     bool try_accept();
