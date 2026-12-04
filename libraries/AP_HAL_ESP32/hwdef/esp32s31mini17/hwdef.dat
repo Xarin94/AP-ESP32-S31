@@ -1,0 +1,13 @@
+# MINI AHRS board V1.7 — ESP32-S31-WROOM-1-N16R16V
+#
+# Same pinout and software as the V1.5 (esp32s31mini), with the GPS on the
+# board on S3 (SERIAL3, IO3/IO4) as on the V1.4; the GPS settings are in
+# defaults.parm. The IMU is the SCH16T-K01 (+-300 deg/s, +-8 g) instead of
+# the K10.
+include ../esp32s31mini/hwdef.dat
+
+undef HAL_ESP32_BOARD_NAME
+define HAL_ESP32_BOARD_NAME "esp32s31mini17"
+
+undef HAL_SCH16T_VARIANT
+define HAL_SCH16T_VARIANT 1
