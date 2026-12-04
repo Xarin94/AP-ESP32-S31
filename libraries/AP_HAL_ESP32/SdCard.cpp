@@ -48,6 +48,16 @@
 
 #ifdef HAL_ESP32_SDCARD
 
+extern const AP_HAL::HAL& hal;
+
+// the mount is retried every 3 s while disarmed and no card answers: with
+// HAL_ESP32_CONSOLE_SETUP_ONLY the USB carries MAVLink alone after setup()
+#ifdef HAL_ESP32_CONSOLE_SETUP_ONLY
+#define SD_PRINTF(fmt, args...) do { if (!hal.scheduler->is_system_initialized()) { printf(fmt, ##args); } } while (0)
+#else
+#define SD_PRINTF(fmt, args...) printf(fmt, ##args)
+#endif
+
 sdmmc_card_t* card = nullptr;
 
 const size_t buffer_size = 8*1024;
@@ -98,7 +108,7 @@ done:
 
 void mount_sdcard_mmc()
 {
-    printf("Mounting sd \n");
+    SD_PRINTF("Mounting sd \n");
     WITH_SEMAPHORE(sem);
 
     /*
@@ -176,11 +186,11 @@ void mount_sdcard_mmc()
     if (ret == ESP_OK) {
         mkdir("/SDCARD/APM", 0777);
         mkdir("/SDCARD/APM/LOGS", 0777);
-        printf("sdcard is mounted\n");
+        SD_PRINTF("sdcard is mounted\n");
         //update_fw();
         sdcard_running = true;
     } else {
-        printf("sdcard is not mounted\n");
+        SD_PRINTF("sdcard is not mounted\n");
         sdcard_running = false;
     }
 }
@@ -305,7 +315,7 @@ void mount_sdcard_spi()
 {
 
     esp_err_t ret;
-    printf("Mounting sd \n");
+    SD_PRINTF("Mounting sd \n");
     WITH_SEMAPHORE(sem);
 
     //  In SPI mode, pins can be customized...
@@ -351,11 +361,11 @@ void mount_sdcard_spi()
 
         mkdir("/SDCARD/APM", 0777);
         mkdir("/SDCARD/APM/LOGS", 0777);
-        printf("sdcard is mounted\n");
+        SD_PRINTF("sdcard is mounted\n");
         //update_fw();
         sdcard_running = true;
     } else {
-        printf("sdcard is not mounted\n");
+        SD_PRINTF("sdcard is not mounted\n");
         sdcard_running = false;
     }
 }
