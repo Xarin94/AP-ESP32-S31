@@ -92,6 +92,12 @@ public:
 
     void load_UAS_ID_from_persistent_memory();
 
+    // use of the Wi-Fi of the board (DID_WIFI_MODE): 0 telemetry, 1 Remote
+    // ID, 2 both. The HAL reads it when it starts the Wi-Fi
+    uint8_t wifi_mode() const;
+    // Wi-Fi transmit power while it broadcasts Remote ID, dBm
+    int8_t wifi_power_dbm() const;
+
     // get singleton instance
     static AP_OpenDroneID *get_singleton()
     {
@@ -106,6 +112,14 @@ private:
     AP_UInt16 _options;
     AP_Int8  _mav_port;
     AP_Int8  _can_driver;
+    AP_Int8  _eu_category;
+    AP_Int8  _eu_class;
+    AP_Int8  _opl_type;
+#if AP_OPENDRONEID_WIFI_ENABLED
+    AP_Int8  _wifi_mode;
+    AP_Int8  _wifi_tx;
+    AP_Int8  _wifi_power;
+#endif
 
     char ua_type[3];
     char id_type[3];
@@ -116,7 +130,22 @@ private:
         EnforcePreArmChecks = (1U << 0U),
         AllowNonGPSPosition = (1U << 1U),
         LockUASIDOnFirstBasicIDRx = (1U << 2U),
+        ForgetStoredIDs = (1U << 3U),
     };
+
+    // DID_OPL_TYPE: where the operator location comes from
+    enum class OperatorLocation : uint8_t {
+        GCS = 0,
+        TAKEOFF = 1,
+    };
+
+#if AP_OPENDRONEID_WIFI_ENABLED
+    // DID_WIFI_TX
+    enum class WiFiTransport : uint8_t {
+        WIFI_NAN = (1U << 0U),
+        WIFI_BEACON = (1U << 1U),
+    };
+#endif
 
     // check if an option is set
     bool option_enabled(const Options option) const
@@ -165,6 +194,34 @@ private:
 
     // last time we sent a lost operator location notice
     uint32_t last_lost_operator_msg_ms;
+
+    // last time pkt_location got a valid position
+    uint32_t last_location_ms;
+
+    // static data from the GCS kept across reboots (persistent parameters
+    // of the HAL), stored from the IO thread
+    enum PersistFlag : uint8_t {
+        PERSIST_BASIC_ID = (1U << 0U),
+        PERSIST_OPERATOR_ID = (1U << 1U),
+        PERSIST_SELF_ID = (1U << 2U),
+    };
+    uint8_t persist_pending;
+    void load_persistent_data();
+    void store_persistent_data();
+    bool save_UAS_ID_to_persistent_memory();
+    void io_update();
+
+    // operator location and classification from the parameters
+    void update_system();
+
+#if AP_OPENDRONEID_WIFI_ENABLED
+    // Remote ID broadcast on the Wi-Fi of the board (AP_OpenDroneID_WiFi.cpp)
+    struct WiFiTx;
+    WiFiTx *_wifi;
+    bool need_send_wifi;
+    void wifi_init();
+    void wifi_update();
+#endif
     
     // transmit functions to manually send a static MAVLink message
     void send_dynamic_out();
