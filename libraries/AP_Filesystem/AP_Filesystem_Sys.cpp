@@ -48,7 +48,7 @@ static const SysFileList sysfs_file_list[] = {
     {"can0_stats.txt"},
     {"can1_stats.txt"},
 #endif
-#if !defined(HAL_BOOTLOADER_BUILD) && (defined(STM32F7) || defined(STM32H7))
+#if !defined(HAL_BOOTLOADER_BUILD) && (defined(STM32F7) || defined(STM32H7) || CONFIG_HAL_BOARD == HAL_BOARD_ESP32)
     {"persistent.parm"},
 #endif
 #if AP_CRASHDUMP_FLASH_ENABLED
