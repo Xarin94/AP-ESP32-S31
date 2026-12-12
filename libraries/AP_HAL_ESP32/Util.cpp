@@ -37,6 +37,9 @@
 #include <AP_Common/ExpandingString.h>
 
 #include "esp_mac.h"
+#include "nvs_flash.h"
+#include "nvs.h"
+#include "WiFiRadio.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
@@ -290,3 +293,124 @@ void Util::thread_info(ExpandingString &str)
 }
 
 
+
+/*
+  NVS partition, also used by the Wi-Fi for its calibration. Started from
+  the main thread before any other thread uses it
+ */
+bool Util::nvs_init()
+{
+    static bool done;
+    static bool ok;
+    if (done) {
+        return ok;
+    }
+    done = true;
+    esp_err_t ret = nvs_flash_init();
+    if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        nvs_flash_erase();
+        ret = nvs_flash_init();
+    }
+    ok = ret == ESP_OK;
+    return ok;
+}
+
+/*
+  persistent parameters (the Remote ID identity of AP_OpenDroneID) as
+  strings in an NVS namespace, one key each: they survive a firmware update
+  and a parameter reset, and go only by erasing the NVS partition. A name is
+  at most 15 characters (NVS key)
+ */
+#define PERSISTENT_NAMESPACE "ap_persist"
+
+bool Util::load_persistent_params(ExpandingString &str) const
+{
+    if (!nvs_init()) {
+        return false;
+    }
+    nvs_handle_t handle;
+    if (nvs_open(PERSISTENT_NAMESPACE, NVS_READONLY, &handle) != ESP_OK) {
+        // nothing stored yet
+        return false;
+    }
+    nvs_iterator_t it = nullptr;
+    esp_err_t res = nvs_entry_find(NVS_DEFAULT_PART_NAME, PERSISTENT_NAMESPACE, NVS_TYPE_STR, &it);
+    while (res == ESP_OK) {
+        nvs_entry_info_t info;
+        nvs_entry_info(it, &info);
+        char value[64];
+        size_t len = sizeof(value);
+        if (nvs_get_str(handle, info.key, value, &len) == ESP_OK) {
+            str.printf("%s=%s\n", info.key, value);
+        }
+        res = nvs_entry_next(&it);
+    }
+    nvs_release_iterator(it);
+    nvs_close(handle);
+    return true;
+}
+
+/*
+  len is the length of the value buffer, and is updated with the length of
+  the value
+ */
+bool Util::get_persistent_param_by_name(const char *name, char* value, size_t& len) const
+{
+    if (len == 0 || !nvs_init()) {
+        return false;
+    }
+    nvs_handle_t handle;
+    if (nvs_open(PERSISTENT_NAMESPACE, NVS_READONLY, &handle) != ESP_OK) {
+        return false;
+    }
+    size_t size = len;
+    const bool ok = nvs_get_str(handle, name, value, &size) == ESP_OK;
+    nvs_close(handle);
+    if (!ok) {
+        return false;
+    }
+    len = strlen(value);
+    return true;
+}
+
+bool Util::set_persistent_param(const char *name, const char *value)
+{
+    if (strlen(name) >= NVS_KEY_NAME_MAX_SIZE || !nvs_init()) {
+        return false;
+    }
+    nvs_handle_t handle;
+    if (nvs_open(PERSISTENT_NAMESPACE, NVS_READWRITE, &handle) != ESP_OK) {
+        return false;
+    }
+    esp_err_t res;
+    if (value[0] == 0) {
+        res = nvs_erase_key(handle, name);
+        if (res == ESP_ERR_NVS_NOT_FOUND) {
+            res = ESP_OK;
+        }
+    } else {
+        res = nvs_set_str(handle, name, value);
+    }
+    if (res == ESP_OK) {
+        res = nvs_commit(handle);
+    }
+    nvs_close(handle);
+    return res == ESP_OK;
+}
+
+#if defined(HAL_ESP32_WIFI) && HAL_ESP32_WIFI == 2
+bool Util::wifi_get_mac(uint8_t mac[6])
+{
+    return WiFiRadio::get_mac(mac);
+}
+
+bool Util::wifi_send_raw_frame(const uint8_t *frame, uint16_t len)
+{
+    return WiFiRadio::send_raw_frame(frame, len);
+}
+
+bool Util::wifi_set_beacon_vendor_ie(const uint8_t *ie, uint8_t len)
+{
+    return WiFiRadio::set_beacon_vendor_ie(ie, len);
+}
+#endif

@@ -54,6 +54,21 @@ public:
     // request information on running threads
     void thread_info(ExpandingString &str) override;
 
+    // persistent parameters, in the NVS partition
+    bool load_persistent_params(ExpandingString &str) const override;
+    bool get_persistent_param_by_name(const char *name, char* value, size_t& len) const override;
+    bool set_persistent_param(const char *name, const char *value) override;
+
+#if defined(HAL_ESP32_WIFI) && HAL_ESP32_WIFI == 2
+    // Remote ID broadcast on the Wi-Fi (WiFiRadio)
+    bool wifi_get_mac(uint8_t mac[6]) override;
+    bool wifi_send_raw_frame(const uint8_t *frame, uint16_t len) override;
+    bool wifi_set_beacon_vendor_ie(const uint8_t *ie, uint8_t len) override;
+#endif
+
+    // starts the NVS partition once; false if it cannot be used
+    static bool nvs_init();
+
 private:
 #ifdef HAL_PWM_ALARM
     struct ToneAlarmPwmGroup {

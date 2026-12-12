@@ -21,10 +21,7 @@
 #include <AP_HAL_ESP32/Semaphores.h>
 #include "lwip/sockets.h"
 #include "esp_event.h"
-
-#ifndef WIFI_MAX_CONNECTION
-#define WIFI_MAX_CONNECTION 5
-#endif
+#include <AP_HAL_ESP32/WiFiRadio.h>
 
 class ESP32::WiFiUdpDriver : public AP_HAL::UARTDriver
 {
@@ -68,7 +65,6 @@ private:
     int accept_socket;
 
     tskTaskControlBlock* _wifi_task_handle;
-    void initialize_wifi();
     bool read_all();
     void add_client(const struct sockaddr_in &addr);
     bool write_data();
