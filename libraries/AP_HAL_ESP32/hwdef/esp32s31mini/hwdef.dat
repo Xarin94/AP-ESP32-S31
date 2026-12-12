@@ -171,6 +171,16 @@ define HAL_ESP32_WIFI 2
 define WIFI_SSID "ardupilot-s31"
 define WIFI_PWD "ardupilot1"
 
+# Remote ID (OpenDroneID, ASTM F3411 / ASD-STAN EN 4709-002) broadcast on the
+# same Wi-Fi: with DID_ENABLE 1, DID_WIFI_MODE 0 telemetry only (as without
+# it), 1 Remote ID only, 2 both (the access point moves to channel 6). The
+# UAS ID, operator ID and self ID come from the GCS (OPEN_DRONE_ID_*
+# messages) and stay in the NVS partition; nothing personal is built in.
+# AP_CheckFirmware is for the ArduPilot bootloader of the STM32 boards
+define AP_OPENDRONEID_ENABLED 1
+define AP_OPENDRONEID_WIFI_ENABLED 1
+define AP_CHECK_FIRMWARE_ENABLED 0
+
 # CAN: TWAI controller on the MCP2542FD transceiver (DroneCAN)
 #         TXPIN        RXPIN
 ESP32_CAN GPIO_NUM_57  GPIO_NUM_56
