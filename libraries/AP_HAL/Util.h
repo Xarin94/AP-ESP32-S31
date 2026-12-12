@@ -174,6 +174,20 @@ public:
         return false;
     }
 
+    // store a persistent parameter where load_persistent_params() finds it;
+    // an empty value removes it. False if the board cannot store one
+    virtual bool set_persistent_param(const char *name, const char *value) { return false; }
+
+    /*
+      raw 802.11 transmission on the Wi-Fi of the board, for a Remote ID
+      broadcast (ASTM F3411): the MAC address of the frames, a management
+      frame sent as it is, and a vendor specific element added to the
+      beacons of the access point of the board
+     */
+    virtual bool wifi_get_mac(uint8_t mac[6]) { return false; }
+    virtual bool wifi_send_raw_frame(const uint8_t *frame, uint16_t len) { return false; }
+    virtual bool wifi_set_beacon_vendor_ie(const uint8_t *ie, uint8_t len) { return false; }
+
 #if HAL_UART_STATS_ENABLED
     // request information on uart I/O
     virtual void uart_info(ExpandingString &str) {}
