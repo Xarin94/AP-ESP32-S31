@@ -1,0 +1,35 @@
+# MINI AHRS board V2 — ESP32-S31-WROOM-1-N16R16V (docs/CorvV2scheme.pdf)
+#
+# One firmware for the two versions of the board, same pinout: with the
+# DAN-F10N GPS soldered on SERIAL3 (IO3/IO4), or without it and SERIAL3 on
+# its connector. Pinout of the V1.5 (esp32s31mini) and SCH16T-K01 of the
+# V1.7, with two changes:
+#  - the second barometer is an MS5611 instead of a BMP581;
+#  - a second CAN bus.
+include ../esp32s31mini/hwdef.dat
+
+undef HAL_ESP32_BOARD_NAME
+define HAL_ESP32_BOARD_NAME "esp32s31mini20"
+
+undef HAL_SCH16T_VARIANT
+define HAL_SCH16T_VARIANT 1
+
+# barometers: BMP581 on CSbaro1 (IO23), the primary, and MS5611-01BA03 on
+# CSbaro2 (IO24; PS to GND, so SPI). SPI mode 0 and 1 MHz for both, from the
+# ESP32_SPIDEV lines of the V1.5
+undef BARO
+BARO BMP581 SPI:baro1
+BARO MS5611 SPI:baro2
+
+# BARO_BMP_ALTMAX: the BMP581 is specified from 300 hPa (about 9160 m of
+# standard atmosphere), the MS5611 from 10 hPa. Above 8700 m (321 hPa) the
+# BMP581 is left out and the MS5611 is the primary
+define HAL_BARO_BMP581_ALT_MAX_DEFAULT 8700
+
+# BATT_VLT_FILT: low pass filter of the battery voltage, Hz
+define HAL_BATT_VOLT_FILT_HZ_DEFAULT 0.5
+
+# CAN2: second TWAI controller on its own MCP2542FD (U11, connector U14).
+# Off by default: CAN_P2_DRIVER 1 adds it to the DroneCAN driver of CAN1
+#         TXPIN       RXPIN
+ESP32_CAN GPIO_NUM_0  GPIO_NUM_1
