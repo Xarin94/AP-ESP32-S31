@@ -274,6 +274,17 @@ const AP_Param::GroupInfo AP_Baro::var_info[] = {
     // @User: Advanced
     AP_GROUPINFO("_THST_FILT", 26, AP_Baro, _thst_filt_cutoff, 1.0f),
 #endif  // AP_BARO_THST_COMP_ENABLED
+
+#if AP_BARO_BMP581_ALT_LIMIT_ENABLED
+    // @Param: _BMP_ALTMAX
+    // @DisplayName: BMP581 maximum altitude
+    // @Description: Pressure altitude (standard atmosphere, 1013.25 hPa) above which the BMP581 barometers are not used: they are marked unhealthy and another healthy barometer becomes the primary. The BMP581 is specified down to 300 hPa, about 9160 m. It is used again 200 m below this altitude. A value of 0 disables the limit.
+    // @Units: m
+    // @Range: 0 11000
+    // @Increment: 100
+    // @User: Advanced
+    AP_GROUPINFO("_BMP_ALTMAX", 27, AP_Baro, _bmp581_alt_max, HAL_BARO_BMP581_ALT_MAX_DEFAULT),
+#endif
     AP_GROUPEND
 };
 
@@ -990,7 +1001,7 @@ bool AP_Baro::healthy(uint8_t instance) const {
     if (instance >= BARO_MAX_INSTANCES) {
         return false;
     }
-    return sensors[instance].healthy && sensors[instance].alt_ok && sensors[instance].calibrated;
+    return sensors[instance].healthy && sensors[instance].alt_ok && sensors[instance].calibrated && !sensors[instance].above_alt_limit;
 }
 #endif
 
@@ -1083,11 +1094,15 @@ uint8_t AP_Baro::register_sensor(void)
 
 
 /*
-  check if all barometers are healthy
+  check if all barometers are healthy. A barometer left out above its
+  altitude limit is not a fault as long as the primary is healthy
  */
 bool AP_Baro::all_healthy(void) const
 {
      for (uint8_t i=0; i<_num_sensors; i++) {
+         if (sensors[i].healthy && sensors[i].above_alt_limit && healthy()) {
+             continue;
+         }
          if (!healthy(i)) {
              return false;
          }

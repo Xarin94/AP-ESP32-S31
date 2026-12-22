@@ -206,9 +206,12 @@ void AP_Baro_BMP581::update(void)
         return;
     }
 
-    _copy_to_frontend(instance,
-                      pressure_sum/pressure_count,
-                      temperature);
+    const float pressure = pressure_sum/pressure_count;
+    _copy_to_frontend(instance, pressure, temperature);
+
+#if AP_BARO_BMP581_ALT_LIMIT_ENABLED
+    update_alt_limit(instance, pressure, _frontend.get_bmp581_alt_max());
+#endif
 
     pressure_sum = 0;
     pressure_count = 0;

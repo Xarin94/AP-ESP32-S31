@@ -226,6 +226,15 @@ public:
         TreatMS5611AsMS5607     = (1U << 0U),
     };
 
+#if AP_BARO_BMP581_ALT_LIMIT_ENABLED
+    // altitude limit of the BMP581, m of pressure altitude; 0 is no limit
+    float get_bmp581_alt_max() const { return _bmp581_alt_max; }
+#endif
+
+    // pressure (Pa) of the standard atmosphere at a pressure altitude in the
+    // troposphere (up to 11000 m)
+    static float get_pressure_for_pressure_altitude(float alt);
+
     // check if an option is set
     bool option_enabled(const Options option) const
     {
@@ -298,6 +307,7 @@ private:
         bool healthy;                   // true if sensor is healthy
         bool alt_ok;                    // true if calculated altitude is ok
         bool calibrated;                // true if calculated calibrated successfully
+        bool above_alt_limit;           // true if the pressure is below the range the sensor is used in
         AP_UInt32 bus_id;
 #if HAL_BARO_WIND_COMP_ENABLED
         WindCoeff wind_coeff;
@@ -363,6 +373,10 @@ private:
 #endif
 
     AP_UInt16                          _options;
+
+#if AP_BARO_BMP581_ALT_LIMIT_ENABLED
+    AP_Float                           _bmp581_alt_max;
+#endif
 
     // semaphore for API access from threads
     HAL_Semaphore                      _rsem;

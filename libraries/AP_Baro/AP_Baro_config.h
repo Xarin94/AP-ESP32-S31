@@ -129,6 +129,17 @@
 #define AP_BARO_1976_STANDARD_ATMOSPHERE_ENABLED HAL_WITH_EKF_DOUBLE || AP_SIM_ENABLED
 #endif
 
+// altitude limit of the BMP581 (BARO_BMP_ALTMAX): above it the sensor is not
+// used, the part is specified only down to 300 hPa
+#ifndef AP_BARO_BMP581_ALT_LIMIT_ENABLED
+#define AP_BARO_BMP581_ALT_LIMIT_ENABLED AP_BARO_BMP581_ENABLED && !defined(HAL_BUILD_AP_PERIPH)
+#endif
+
+// default of BARO_BMP_ALTMAX, m of pressure altitude; 0 is no limit
+#ifndef HAL_BARO_BMP581_ALT_MAX_DEFAULT
+#define HAL_BARO_BMP581_ALT_MAX_DEFAULT 0
+#endif
+
 #ifndef AP_BARO_THST_COMP_ENABLED
 #define AP_BARO_THST_COMP_ENABLED 0
 #endif

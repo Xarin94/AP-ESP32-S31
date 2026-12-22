@@ -257,6 +257,16 @@ float AP_Baro::get_EAS2TAS_for_alt_amsl(float alt_amsl)
 #endif // AP_BARO_1976_STANDARD_ATMOSPHERE_ENABLED || AP_SIM_ENABLED
 
 /*
+  return the pressure (Pa) of the standard atmosphere at a pressure altitude
+  (m), troposphere only
+*/
+float AP_Baro::get_pressure_for_pressure_altitude(float alt)
+{
+    alt = constrain_float(alt, -5000, 11000);
+    return SSL_AIR_PRESSURE * powf(1.0f - ISA_LAPSE_RATE * alt / SSL_AIR_TEMPERATURE, 5.25588f);
+}
+
+/*
   return geometric altitude difference in meters between current pressure and a
   given base_pressure in Pascal.
 */

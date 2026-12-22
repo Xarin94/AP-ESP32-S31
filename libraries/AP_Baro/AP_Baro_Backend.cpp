@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <AP_Math/AP_Math.h>
 #include <AP_Vehicle/AP_Vehicle_Type.h>
+#include <GCS_MAVLink/GCS.h>
 
 extern const AP_HAL::HAL& hal;
 
@@ -48,6 +49,25 @@ void AP_Baro_Backend::update_healthy_flag(uint8_t instance)
         // mark a sensor unhealthy
         _frontend.sensors[instance].healthy = false;
     }
+}
+
+void AP_Baro_Backend::update_alt_limit(uint8_t instance, float pressure, float alt_max)
+{
+    if (instance >= _frontend._num_sensors) {
+        return;
+    }
+    bool &above = _frontend.sensors[instance].above_alt_limit;
+    bool now_above = false;
+    if (is_positive(alt_max)) {
+        const float limit = above ? alt_max - ALT_LIMIT_HYSTERESIS_M : alt_max;
+        now_above = pressure < AP_Baro::get_pressure_for_pressure_altitude(limit);
+    }
+    if (now_above == above) {
+        return;
+    }
+    above = now_above;
+    GCS_SEND_TEXT(MAV_SEVERITY_WARNING, "Baro %u: %s", instance+1,
+                  above ? "above altitude limit, not used" : "below altitude limit, in use");
 }
 
 void AP_Baro_Backend::backend_update(uint8_t instance)

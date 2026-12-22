@@ -76,5 +76,10 @@ protected:
     uint32_t _error_count;
 
     // set bus ID of this instance, for BARO_DEVID parameters
+    // leave the sensor out above alt_max (m of pressure altitude, 0 is no
+    // limit), use it again ALT_LIMIT_HYSTERESIS_M below
+    void update_alt_limit(uint8_t instance, float pressure, float alt_max);
+    static constexpr float ALT_LIMIT_HYSTERESIS_M = 200;
+
     void set_bus_id(uint8_t instance, uint32_t id);
 };
