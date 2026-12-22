@@ -2,7 +2,7 @@
 
 The V2 is the final version of the board ([schematic](../../../../docs/CorvV2scheme.pdf)). It comes in two versions with the same pinout and the same firmware:
 - with the u-blox DAN-F10N GPS soldered on SERIAL3 (IO3/IO4), its TIMEPULSE on IO5 (not used: the ESP32 HAL has no PPS input);
-- without the GPS: SERIAL3 is on its connector, for an external GPS or any serial device.
+- without the GPS: SERIAL3 (IO3/IO4) is exposed, for an external GPS or any serial device.
 
 It keeps the pinout of the V1.4, V1.5 and V1.7 (see the [pinout tables](../esp32s31mini14/README.md#pinout)) and the SCH16T-K01 of the V1.7, with two changes:
 
@@ -13,6 +13,19 @@ It keeps the pinout of the V1.4, V1.5 and V1.7 (see the [pinout tables](../esp32
 | CAN2 TX / RX | none | IO0 / IO1, second MCP2542FD |
 
 `hwdef.dat` includes the V1.5 hwdef, so a software change there applies to the V2 too. Do not flash the images of the other boards on the V2: they do not read the MS5611.
+
+## Connectors
+
+U4, U7, U13 and U14 are JST GH 4 pin (SM04B-GHS-TB), with +5V on pin 1 and GND on pin 4:
+
+| Connector | Port | Pin 2 | Pin 3 |
+|---|---|---|---|
+| U4 (S1) | SERIAL4 | TX of the board | RX of the board |
+| U7 (S2) | SERIAL2 | TX of the board | RX of the board |
+| U13 | CAN1 | CANH | CANL |
+| U14 | CAN2 | CAN2H | CAN2L |
+
+The schematic shows no connector for SERIAL3 (`rxgps` IO3, `txgps` IO4), SERVO1-8 and the battery voltage input (`Vbat`). The logs go to a microSD card in the socket CARD1, on the second SPI bus with CS on IO39; there is no card detect line, so insert the card before powering the board.
 
 ## Barometers
 
@@ -35,14 +48,14 @@ The voltage from the divider on IO48 goes through a first order low pass filter,
 
 ## Defaults
 
-`defaults.parm` has the settings of the V1.7 (see its [README](../esp32s31mini17/README.md)): GPS on SERIAL3 with auto-configuration, for the DAN-F10N or for a u-blox on the connector, tricopter for ArduCopter (`FRAME_CLASS 7`), telemetry on S2, rangefinder on S1. With another device on SERIAL3 change `SERIAL3_PROTOCOL`; with no GPS set `SERIAL3_PROTOCOL` and `GPS1_TYPE` to 0.
+`defaults.parm` has the settings of the V1.7 (see its [README](../esp32s31mini17/README.md)): GPS on SERIAL3 with auto-configuration, for the DAN-F10N or for a u-blox wired to SERIAL3, tricopter for ArduCopter (`FRAME_CLASS 7`), telemetry on S2, rangefinder on S1. With another device on SERIAL3 change `SERIAL3_PROTOCOL`; with no GPS set `SERIAL3_PROTOCOL` and `GPS1_TYPE` to 0.
 
 ## CAN
 
 | | TX / RX | Transceiver | Default | Statistics |
 |---|---|---|---|---|
-| CAN1 | IO57 / IO56 | U3 | DroneCAN 1 Mbit/s, driver 1 (`CAN_D1_*`) | `@SYS/can0_stats.txt` |
-| CAN2 | IO0 / IO1 | U11, connector U14 (1 +5V, 2 CAN2H, 3 CAN2L, 4 GND) | DroneCAN 1 Mbit/s, driver 2 (`CAN_D2_*`) | `@SYS/can1_stats.txt` |
+| CAN1 | IO57 / IO56 | U3, connector U13 | DroneCAN 1 Mbit/s, driver 1 (`CAN_D1_*`) | `@SYS/can0_stats.txt` |
+| CAN2 | IO0 / IO1 | U11, connector U14 | DroneCAN 1 Mbit/s, driver 2 (`CAN_D2_*`) | `@SYS/can1_stats.txt` |
 
 Each bus has its own TWAI controller, queues and bus-off recovery, and its own DroneCAN driver: a fault on one does not stop the other. A servo or ESC on DroneCAN is added on its bus with `CAN_Dn_UC_SRV_BM` / `CAN_Dn_UC_ESC_BM`. Changes need a reboot:
 - `CAN_P2_DRIVER 1`: CAN2 is the redundant bus of CAN1, for nodes with two CAN ports;
@@ -64,4 +77,4 @@ On 2026-12-22 ArduCopter and ArduPlane were built, not yet run on a V2 board. Th
 Still to check on the board:
 1. both barometers detected and in agreement (`BARO1_DEVID`, `BARO2_DEVID`), and the switch with a low `BARO_BMP_ALTMAX`;
 2. CAN1 and CAN2; the battery voltage against a meter;
-3. the version with the DAN-F10N and the one with a GPS on the connector.
+3. the version with the DAN-F10N and the one with a GPS wired to SERIAL3.

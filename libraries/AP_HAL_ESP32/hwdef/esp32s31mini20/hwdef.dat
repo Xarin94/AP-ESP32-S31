@@ -1,8 +1,8 @@
 # MINI AHRS board V2 — ESP32-S31-WROOM-1-N16R16V (docs/CorvV2scheme.pdf)
 #
 # One firmware for the two versions of the board, same pinout: with the
-# DAN-F10N GPS soldered on SERIAL3 (IO3/IO4), or without it and SERIAL3 on
-# its connector. Pinout of the V1.5 (esp32s31mini) and SCH16T-K01 of the
+# DAN-F10N GPS soldered on SERIAL3 (IO3/IO4), or without it and SERIAL3
+# exposed. Pinout of the V1.5 (esp32s31mini) and SCH16T-K01 of the
 # V1.7, with two changes:
 #  - the second barometer is an MS5611 instead of a BMP581;
 #  - a second CAN bus.
@@ -29,8 +29,11 @@ define HAL_BARO_BMP581_ALT_MAX_DEFAULT 8700
 # BATT_VLT_FILT: low pass filter of the battery voltage, Hz
 define HAL_BATT_VOLT_FILT_HZ_DEFAULT 0.5
 
+# SD memory: microSD socket (CARD1) on the pins of the V1.5 memory, DAT1 and
+# DAT2 not wired (SPI only), no card detect line
+
 # CAN2: second TWAI controller on its own MCP2542FD (U11, connector U14).
-# CAN1 (IO57/IO56, U3) comes from the V1.5. defaults.parm runs them as two
+# CAN1 (IO57/IO56, U3, connector U13) comes from the V1.5. defaults.parm runs them as two
 # independent DroneCAN buses
 #         TXPIN       RXPIN
 ESP32_CAN GPIO_NUM_0  GPIO_NUM_1

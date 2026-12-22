@@ -1,11 +1,11 @@
 # MINI AHRS board V2 (ESP32-S31): the settings of the V1.7, for the version
-# with the DAN-F10N soldered on SERIAL3 and the one with SERIAL3 on its connector
+# with the DAN-F10N soldered on SERIAL3 and the one with SERIAL3 exposed
 # 400 Hz main loop: with the code running from the PSRAM (target
 # sdkconfig.defaults) core 0 is at about 41% at 400 Hz
 SCHED_LOOP_RATE 400
 # GPS on SERIAL3 (IO3/IO4): the driver finds its baud rate and
-# configures it (UBX at 230400): the soldered DAN-F10N or a u-blox on the
-# connector. SERIAL3 without a GPS: SERIAL3_PROTOCOL and GPS1_TYPE 0
+# configures it (UBX at 230400): the soldered DAN-F10N or a u-blox
+# wired to IO3/IO4. SERIAL3 without a GPS: SERIAL3_PROTOCOL and GPS1_TYPE 0
 SERIAL3_PROTOCOL 5
 GPS_AUTO_CONFIG 1
 # GPS + SBAS + Galileo (BeiDou off), 10 Hz; SBAS through GPS1_GNSS_MODE
