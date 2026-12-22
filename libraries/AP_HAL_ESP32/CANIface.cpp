@@ -233,6 +233,16 @@ int16_t CANIface::send(const AP_HAL::CANFrame& frame, uint64_t tx_deadline, CanI
 
     WITH_SEMAPHORE(tx_sem);
 
+    // a frame the driver queue cannot take makes twai_node_transmit() print
+    // "tx queue full" through the ROM, into the USB console stream (MAVLink,
+    // SLCAN); on a bus that does not acknowledge the queue stays full. Only
+    // this thread fills the queue, the TX interrupt only empties it
+    twai_node_status_t status;
+    if (twai_node_get_info(node, &status, nullptr) == ESP_OK && status.tx_queue_remaining == 0) {
+        stats.tx_overflow++;
+        return 0;
+    }
+
     TxSlot *slot = nullptr;
     for (auto &s : tx_slots) {
         if (!s.busy) {
