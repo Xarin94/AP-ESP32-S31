@@ -5,6 +5,7 @@
 #if AP_BATTERY_ANALOG_ENABLED
 
 #include "AP_BattMonitor.h"
+#include <Filter/LowPassFilter.h>
 
 class AP_BattMonitor_Analog : public AP_BattMonitor_Backend
 {
@@ -28,6 +29,9 @@ public:
 
 protected:
 
+    // battery voltage from the voltage pin, filtered
+    float read_voltage();
+
     AP_HAL::AnalogSource *_volt_pin_analog_source;
     AP_HAL::AnalogSource *_curr_pin_analog_source;
 
@@ -36,8 +40,12 @@ protected:
     AP_Float _curr_amp_per_volt;        /// voltage on current pin multiplied by this to calculate current in amps
     AP_Float _curr_amp_offset;          /// offset voltage that is subtracted from current pin before conversion to amps
     AP_Float _volt_offset;              /// offset voltage that is subtracted from voltage pin before conversion
+    AP_Float _volt_filt_hz;             /// cutoff of the voltage low pass filter, 0 is no filter
     AP_Int8  _volt_pin;                 /// board pin used to measure battery voltage
     AP_Int8  _curr_pin;                 /// board pin used to measure battery current
+
+    LowPassFilterFloat _volt_filt;
+    uint32_t _volt_filt_last_us;
 };
 
 #endif  // AP_BATTERY_ANALOG_ENABLED

@@ -31,7 +31,7 @@
   backends must not use the same index. The list of used indices and
   corresponding backends is below.
 
-    1-6:    AP_BattMonitor_Analog.cpp
+    1-7:    AP_BattMonitor_Analog.cpp
     10-11:  AP_BattMonitor_SMBus.cpp
     20:     AP_BattMonitor_Sum.cpp
     22-24:  AP_BattMonitor_INA3221.cpp

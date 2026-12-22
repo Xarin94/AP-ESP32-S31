@@ -47,6 +47,11 @@ extern const AP_HAL::HAL& hal;
  #define AP_BATT_CURR_AMP_OFFSET_DEFAULT 0.0f
 #endif
 
+// low pass filter of the voltage, Hz; 0 is no filter
+#ifndef HAL_BATT_VOLT_FILT_HZ_DEFAULT
+ #define HAL_BATT_VOLT_FILT_HZ_DEFAULT 0
+#endif
+
 // Other values normally set directly by mission planner
 // # define AP_BATT_VOLTDIVIDER_DEFAULT 15.70   // Volt divider for AttoPilot 50V/90A sensor
 // # define AP_BATT_VOLTDIVIDER_DEFAULT 4.127   // Volt divider for AttoPilot 13.6V/45A sensor
@@ -99,7 +104,15 @@ const AP_Param::GroupInfo AP_BattMonitor_Analog::var_info[] = {
     // @Units: V
     // @User: Advanced
     AP_GROUPINFO("VLT_OFFSET", 6, AP_BattMonitor_Analog, _volt_offset, 0),
-    
+
+    // @Param: VLT_FILT
+    // @DisplayName: Voltage filter cutoff frequency
+    // @Description: Cutoff frequency of the first order low pass filter of the battery voltage. The voltage is read at 10 Hz. A lower value removes more noise but delays the voltage seen by the failsafes and by the motor voltage compensation. A value of 0 disables the filter.
+    // @Units: Hz
+    // @Range: 0 5
+    // @User: Advanced
+    AP_GROUPINFO("VLT_FILT", 7, AP_BattMonitor_Analog, _volt_filt_hz, HAL_BATT_VOLT_FILT_HZ_DEFAULT),
+
     // CHECK/UPDATE INDEX TABLE IN AP_BattMonitor_Backend.cpp WHEN CHANGING OR ADDING PARAMETERS
 
     AP_GROUPEND
@@ -148,6 +161,21 @@ AP_BattMonitor_Analog::AP_BattMonitor_Analog(AP_BattMonitor &mon,
 
 }
 
+// battery voltage from the voltage pin, low pass filtered with VLT_FILT
+float AP_BattMonitor_Analog::read_voltage()
+{
+    const float voltage = (_volt_pin_analog_source->voltage_average() - _volt_offset) * _volt_multiplier;
+
+    const uint32_t now_us = AP_HAL::micros();
+    const float dt = (now_us - _volt_filt_last_us) * 1.0e-6f;
+    _volt_filt_last_us = now_us;
+
+    // the first sample sets the filter; with a cutoff of 0 the output is the
+    // sample
+    _volt_filt.set_cutoff_frequency(MAX(_volt_filt_hz.get(), 0.0f));
+    return _volt_filt.apply(voltage, dt);
+}
+
 // read - read the voltage and current
 void
 AP_BattMonitor_Analog::read()
@@ -157,7 +185,7 @@ AP_BattMonitor_Analog::read()
         _state.healthy = _volt_pin_analog_source->set_pin(_volt_pin);
 
         // get voltage
-        _state.voltage = (_volt_pin_analog_source->voltage_average() - _volt_offset) * _volt_multiplier;
+        _state.voltage = read_voltage();
     } else {
         _state.healthy = 1;
         _state.voltage = 0.0f;
