@@ -30,6 +30,7 @@ define HAL_BARO_BMP581_ALT_MAX_DEFAULT 8700
 define HAL_BATT_VOLT_FILT_HZ_DEFAULT 0.5
 
 # CAN2: second TWAI controller on its own MCP2542FD (U11, connector U14).
-# Off by default: CAN_P2_DRIVER 1 adds it to the DroneCAN driver of CAN1
+# CAN1 (IO57/IO56, U3) comes from the V1.5. defaults.parm runs them as two
+# independent DroneCAN buses
 #         TXPIN       RXPIN
 ESP32_CAN GPIO_NUM_0  GPIO_NUM_1

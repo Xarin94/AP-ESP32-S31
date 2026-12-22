@@ -36,11 +36,14 @@ SERIAL4_BAUD 115
 # battery voltage from the divider on IO48 (BATT_VOLT_PIN 48,
 # BATT_VOLT_MULT 23 from the hwdef)
 BATT_MONITOR 3
-# DroneCAN at 1 Mbit/s on CAN1; servos and ESCs stay on PWM. CAN2 is
-# off: CAN_P2_DRIVER 1 and a reboot turn it on
+# DroneCAN at 1 Mbit/s on CAN1 (driver 1) and CAN2 (driver 2), two
+# independent buses; servos and ESCs stay on PWM. CAN_P2_DRIVER 0 turns CAN2
+# off, CAN_P2_DRIVER 1 makes it the redundant bus of CAN1
 CAN_P1_DRIVER 1
 CAN_P1_BITRATE 1000000
-CAN_P2_DRIVER 0
+CAN_P2_DRIVER 2
 CAN_P2_BITRATE 1000000
 CAN_D1_PROTOCOL 1
 CAN_D1_UC_SRV_BM 0
+CAN_D2_PROTOCOL 1
+CAN_D2_UC_SRV_BM 0

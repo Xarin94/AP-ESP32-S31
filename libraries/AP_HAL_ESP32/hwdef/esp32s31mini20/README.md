@@ -37,7 +37,18 @@ The voltage from the divider on IO48 goes through a first order low pass filter,
 
 `defaults.parm` has the settings of the V1.7 (see its [README](../esp32s31mini17/README.md)): GPS on SERIAL3 with auto-configuration, for the DAN-F10N or for a u-blox on the connector, tricopter for ArduCopter (`FRAME_CLASS 7`), telemetry on S2, rangefinder on S1. With another device on SERIAL3 change `SERIAL3_PROTOCOL`; with no GPS set `SERIAL3_PROTOCOL` and `GPS1_TYPE` to 0.
 
-CAN1 runs DroneCAN at 1 Mbit/s. CAN2 is off: `CAN_P2_DRIVER 1` and a reboot add it to the same DroneCAN driver.
+## CAN
+
+| | TX / RX | Transceiver | Default | Statistics |
+|---|---|---|---|---|
+| CAN1 | IO57 / IO56 | U3 | DroneCAN 1 Mbit/s, driver 1 (`CAN_D1_*`) | `@SYS/can0_stats.txt` |
+| CAN2 | IO0 / IO1 | U11, connector U14 (1 +5V, 2 CAN2H, 3 CAN2L, 4 GND) | DroneCAN 1 Mbit/s, driver 2 (`CAN_D2_*`) | `@SYS/can1_stats.txt` |
+
+Each bus has its own TWAI controller, queues and bus-off recovery, and its own DroneCAN driver: a fault on one does not stop the other. A servo or ESC on DroneCAN is added on its bus with `CAN_Dn_UC_SRV_BM` / `CAN_Dn_UC_ESC_BM`. Changes need a reboot:
+- `CAN_P2_DRIVER 1`: CAN2 is the redundant bus of CAN1, for nodes with two CAN ports;
+- `CAN_Pn_DRIVER 0`: the bus is off. A bus on without any node repeats its frames all the time (about 6600 bus errors a second, each an interrupt): turn off a bus that is not used.
+
+Both buses have a 120 Ω termination on the board, so the board must be at one end of each.
 
 ## Build
 
