@@ -25,7 +25,7 @@ U4, U7, U13 and U14 are JST GH 4 pin (SM04B-GHS-TB), with +5V on pin 1 and GND o
 | U13 | CAN1 | CANH | CANL |
 | U14 | CAN2 | CAN2H | CAN2L |
 
-The schematic shows no connector for SERIAL3 (`rxgps` IO3, `txgps` IO4), SERVO1-8 and the battery voltage input (`Vbat`). The logs go to a microSD card in the socket CARD1, on the second SPI bus with CS on IO39; there is no card detect line, so insert the card before powering the board.
+SERIAL3 (`rxgps` IO3, `txgps` IO4), SERVO1-8 and the battery voltage input (`Vbat`) are on pads of the PCB, not in the schematic. The logs go to a microSD card in the socket CARD1, on the second SPI bus with CS on IO39; there is no card detect line, so insert the card before powering the board.
 
 ## Barometers
 
